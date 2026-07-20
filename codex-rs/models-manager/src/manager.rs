@@ -20,6 +20,7 @@ use std::time::Duration;
 use tokio::sync::RwLock;
 use tokio::sync::TryLockError;
 use tracing::Instrument as _;
+use tracing::debug;
 use tracing::error;
 use tracing::info;
 
@@ -620,10 +621,22 @@ pub(crate) fn construct_model_info_from_candidates(
     candidates: &[ModelInfo],
     config: &ModelsManagerConfig,
 ) -> ModelInfo {
+    let metadata_model = config
+        .model_aliases
+        .get(model)
+        .map(String::as_str)
+        .unwrap_or(model);
+    if metadata_model != model {
+        debug!(
+            requested_model = model,
+            metadata_model, "resolved model metadata alias"
+        );
+    }
+
     // First use the normal longest-prefix match. If that misses, allow a narrowly scoped
     // retry for namespaced slugs like `custom/gpt-5.3-codex`.
-    let remote = find_model_by_longest_prefix(model, candidates)
-        .or_else(|| find_model_by_namespaced_suffix(model, candidates));
+    let remote = find_model_by_longest_prefix(metadata_model, candidates)
+        .or_else(|| find_model_by_namespaced_suffix(metadata_model, candidates));
     let model_info = if let Some(remote) = remote {
         ModelInfo {
             slug: model.to_string(),

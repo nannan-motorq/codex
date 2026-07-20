@@ -5324,6 +5324,14 @@
       "description": "Optional override of model selection.",
       "type": "string"
     },
+    "model_aliases": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "Map provider or gateway model names to canonical model names used for metadata lookup.",
+      "type": "object"
+    },
     "model_auto_compact_token_limit": {
       "description": "Token usage threshold triggering auto-compaction of conversation history.",
       "format": "int64",

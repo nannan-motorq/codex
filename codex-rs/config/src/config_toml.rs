@@ -157,6 +157,10 @@ pub struct ConfigToml {
     /// Review model override used by the `/review` feature.
     pub review_model: Option<String>,
 
+    /// Map provider or gateway model names to canonical model names used for metadata lookup.
+    #[serde(default)]
+    pub model_aliases: BTreeMap<String, String>,
+
     /// Provider to use from the model_providers map.
     pub model_provider: Option<String>,
 
@@ -1035,6 +1039,22 @@ command = "   "
             err.to_string().contains(
                 "model_providers.amazon-bedrock: provider auth.command must not be empty"
             )
+        );
+    }
+
+    #[test]
+    fn model_aliases_deserialize_as_a_map() {
+        let config: ConfigToml = toml::from_str(
+            r#"
+[model_aliases]
+gpt-5-6-luna = "gpt-5.6-luna"
+"#,
+        )
+        .expect("model aliases should deserialize");
+
+        assert_eq!(
+            config.model_aliases,
+            BTreeMap::from([("gpt-5-6-luna".to_string(), "gpt-5.6-luna".to_string())])
         );
     }
 }
